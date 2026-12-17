@@ -5,6 +5,7 @@ import assert from 'node:assert/strict'
 import './preview.mjs'
 
 const html=fs.readFileSync('demo.html','utf8')
+assert.ok(html.includes(fs.readFileSync('LICENSE','utf8').trim()))
 assert.ok(html.includes("default-src 'none'"))
 const source=html.match(/<script>([\s\S]+)<\/script>/)[1]
 const steps=[...html.matchAll(/<button data-step="(\w+)"/g)].map(m=>m[1])

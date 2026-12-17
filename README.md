@@ -6,7 +6,7 @@
 
 *Simulação da interface, sem som. Os tempos da animação servem para leitura e não medem a latência.*
 
-**[Baixar a demonstração interativa](https://github.com/rnklab/hermes-balance/raw/refs/heads/main/docs/elo-0.11.0.html)** · [Instalar no Balance](docs/INSTALACAO.md) · [Ver limites e testes](#onde-o-projeto-parou) · [Créditos](CREDITS.md)
+**[Baixar a demonstração interativa](https://github.com/rnklab/hermes-balance/releases/download/v0.11.0-preview.1/elo-0.11.0.html)** · [Instalar no Balance](docs/INSTALACAO.md) · [Ver limites e testes](#onde-o-projeto-parou) · [Créditos](CREDITS.md)
 
 > [!IMPORTANT]
 > **Experimento 01 do RNK Lab · 0.11.0 · MIT**
@@ -15,7 +15,7 @@
 
 ## Experimente sem relógio
 
-Abra o [arquivo HTML da demonstração](docs/elo-0.11.0.html) pelo botão de download do GitHub e salve-o no computador. Ele funciona localmente no navegador, sem conta, microfone, som ou rede.
+Use o botão de download acima e abra `elo-0.11.0.html` no navegador. O arquivo funciona localmente, sem conta, microfone, som ou rede. Se preferir, [consulte o HTML no repositório](docs/elo-0.11.0.html).
 
 1. Toque em **▶ Cena** e veja o caminho de uma pergunta até a resposta em texto.
 2. Compare **Fonemas** e **Volume**. Os dois botões repetem a mesma frase com o mesmo ritmo.
