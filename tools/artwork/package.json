@@ -1,0 +1,6 @@
+{
+  "name": "elo-artwork",
+  "private": true,
+  "scripts": { "generate": "node draw.cjs" },
+  "dependencies": { "sharp": "0.33.5" }
+}

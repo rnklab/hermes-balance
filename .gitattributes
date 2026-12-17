@@ -1,0 +1,4 @@
+* text=auto eol=lf
+*.png binary
+*.gif binary
+docs/elo-0.11.0.html linguist-generated=true

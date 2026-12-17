@@ -1,0 +1,171 @@
+<!doctype html><html lang="pt-BR"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Elo no pulso · RNK Lab</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:">
+<style>
+*{box-sizing:border-box}body,html{margin:0}body{color:var(--foreground,#aaa6c6);font:14px var(--font-sans,system-ui)}
+main{display:flex;align-items:center;justify-content:center;gap:20px;flex-wrap:wrap;padding:6px 0}
+#case{container-type:inline-size;flex:0 1 384px;min-width:0;width:100%;aspect-ratio:1;position:relative;isolation:isolate;border-radius:50%;box-shadow:inset 0 0 0 1px #adaabd75,0 3px 7px #0004;background:linear-gradient(127deg,#aaacbd,#454650 15%,#131522 30%,#727382 52%,#20202c 70%,#838398 89%,#262634)}
+#screen{position:absolute;inset:2%;background:#07131c;border-radius:50%;overflow:hidden;user-select:none;touch-action:manipulation}
+#scene{position:absolute;left:0;top:0;width:480px;height:480px;transform-origin:0 0;transform:scale(.65);font-family:Arial,sans-serif}
+#scene>*{display:flex;position:absolute;justify-content:center;align-items:center;line-height:1.18;text-align:center;white-space:pre;overflow:hidden;pointer-events:none}
+#scene img{pointer-events:auto;touch-action:none;-webkit-user-drag:none}
+#scene button{pointer-events:auto;font:inherit;font-weight:500;outline-offset:-2px}
+button{cursor:pointer;border:0;padding:0}
+nav{width:216px;display:grid;grid-template-columns:1fr 1fr;gap:7px;justify-content:center}
+nav button{font:inherit;font-size:13px;padding:10px 6px;letter-spacing:-.1px;border:1px solid var(--border,#7775);border-radius:18px;background:var(--secondary,#76708d14);color:inherit}
+nav button[aria-pressed=true]{color:#1a2925;background:#a2efe4;border-color:#a2efe4}
+nav small{grid-column:1/-1;line-height:1.5;text-align:center;font-size:12px;margin-top:4px}
+@media(max-width:630px){main{gap:11px}nav{width:min(100%,375px);grid-template-columns:repeat(4,1fr)}nav button{font-size:12px;padding:10px 1px}@media(max-width:340px){nav button{font-size:11px}}}
+body{min-height:100vh;min-height:100svh;display:grid;align-content:center;padding:clamp(16px,4vw,64px);background:radial-gradient(ellipse at 35% 40%,#17343f,#07131b 68%);color:#f6fffa}
+main{width:min(100%,890px);margin:auto;gap:clamp(20px,6vw,72px)}
+#case{flex-basis:410px;box-shadow:0 16px 44px #0006,inset 0 0 0 1px #b9b4cf9c}
+nav{width:300px;gap:8px}
+nav header{grid-column:1/-1;margin-bottom:12px}
+header span{font-size:12px;letter-spacing:.17em;color:#95e5c9;font-weight:700}
+h1{font-size:36px;letter-spacing:-.035em;margin:8px 0 6px;line-height:1.1}
+p{font-size:15px;color:#bdd7d2;line-height:1.5;margin:0}
+nav button{border-radius:12px;background:#ffffff08;border-color:#ffffff25;font-size:14px}
+nav button:hover{border-color:#ffc274}
+nav button:focus-visible{outline:3px solid #94e8ef}
+nav [data-step=story]:not([aria-pressed=true]){color:#b9f8f3;border-color:#7edbce70}
+nav small{color:#9fbbb8}nav header,nav small{grid-column:1/-1}
+@media(max-width:870px){main{flex-direction:column;flex-wrap:nowrap;gap:20px}#case{flex:none;width:min(83vw,370px)}nav{width:min(100%,380px);grid-template-columns:repeat(3,1fr);gap:6px}nav button{padding:11px 2px;font-size:clamp(11px,3.3vw,13px)}nav header{text-align:center;margin-bottom:7px}h1{font-size:26px}p{font-size:14px}}
+</style>
+<main><div id="case"><div id="screen"><div id="scene"></div></div></div>
+<nav aria-label="Estados da demonstração">
+<header><span>RNK LAB / 01</span><h1>Elo no pulso</h1>
+<p>Toque em <strong>▶ Cena</strong> para acompanhar um pedido. Compare a mesma fala em <strong>Fonemas</strong> e <strong>Volume</strong>.</p></header>
+<button data-step="story">▶ Cena</button><button data-step="idle">Início</button>
+<button data-step="direct">Ouvindo</button><button data-step="send">Enviando</button>
+<button data-step="wait">Pensando</button><button data-step="create">Gerar voz</button>
+<button data-step="phoneme">Fonemas</button><button data-step="volume">Volume</button>
+<button data-step="choose">Ao vivo</button><button data-step="voice">Fala ao vivo</button>
+<button data-step="chat">Texto</button><button data-step="settings">Ajustes</button>
+<small>Simulação visual com dados fictícios.<br>Sem rede, microfone ou reprodução de áudio.</small></nav></main>
+<script>
+const sprites=/*SPRITES*/
+const mount=document.querySelector('#scene')
+const resize=()=>mount.style.transform='scale('+(mount.parentNode.clientWidth/480)+')'
+new ResizeObserver(resize).observe(mount.parentNode);resize()
+const widget={IMG:1,TEXT:2,BUTTON:3,CIRCLE:4,SCROLL_LIST:5,FILL_RECT:6,IMG_ANIM:7},prop={MORE:1,TEXT:2},align={},text_style={WRAP:1},anim_status={},event={CLICK_DOWN:'pointerdown',CLICK_UP:'pointerup',MOVE_OUT:'pointercancel'}
+const globalData={},getApp=()=>({_options:{globalData}}),BasePage=p=>p
+let page
+function Page(p){page=p}
+class LocalStorage{getItem(k,d){return this[k]??d}setItem(k,v){this[k]=v}}
+const ctx=document.createElement('canvas').getContext('2d')
+function getTextLayout(t,p){ctx.font=p.text_size+'px Arial';return ctx.measureText(t)}
+const color=n=>'#'+n.toString(16).padStart(6,'0')
+function deleteWidget(w){if(w.timer!=null)clearInterval(w.timer);w.e.remove()}
+function createWidget(type,p){
+ const e=document.createElement(type===1||type===7?'img':type===3?'button':'div'),s=e.style
+ let timer=null
+ mount.append(e)
+ function draw(q){
+  Object.assign(p,q)
+  if(type===4){p.x=p.center_x-p.radius;p.y=p.center_y-p.radius;p.w=p.h=2*p.radius}
+  Object.assign(s,{left:p.x+'px',top:p.y+'px',width:p.w+'px',height:p.h+'px',fontSize:(p.text_size||20)+'px',borderRadius:(p.radius||0)+'px',transform:'rotate('+(p.angle||0)+'deg)'})
+  if(p.color)s.color=color(p.color)
+  if(type===1){if(q.src)e.src=sprites[q.src];e.draggable=false}
+  if(type===3){s.background=p.normal_src?'center/contain no-repeat url('+sprites[p.normal_src]+')':color(p.normal_color);e.onclick=p.click_func}
+  if(type===2||type===3)e.textContent=p.text||''
+  if(type===4||type===6)s.background=color(p.color)
+  if(type===5){Object.assign(s,{overflowY:'auto',display:'block',pointerEvents:'auto',textAlign:'left',fontSize:'22px',paddingLeft:'6px'});e.replaceChildren(...p.data_array.map(x=>{const d=document.createElement('div');d.style.cssText='height:30px;line-height:30px;color:'+(x.title?'#99dfed;font-size:18px':'#f0faf8');d.textContent=x.title||x.body;return d}))}
+  if(type===7&&timer===null){
+   let frame=0
+   const animate=()=>{
+    e.src=sprites[p.anim_path+'/'+p.anim_prefix+'_'+frame+'.'+p.anim_ext]
+    frame=(frame+1)%p.anim_size
+   }
+   s.width='100px';s.height='32px';s.pointerEvents='none'
+   animate();timer=setInterval(animate,1000/p.anim_fps)
+  }
+ }
+ draw(p);return {e,timer,setProperty:(k,v)=>draw(k===prop.TEXT?{text:v}:v),addEventListener:(k,cb)=>{s.pointerEvents='auto';s.touchAction='none';e.addEventListener(k,cb)}}
+}
+/*LOGIC*/
+const heard='Quanto tempo a luz do Sol leva até a Terra?',answer='Cerca de oito minutos e vinte segundos.'
+// Each pair stands for one synthetic 40 ms cue, using the watch wire format.
+// Both playback buttons replay exactly the same text, timing and energy.
+const sampleTrack=[
+  [0,0],[7,3],[7,5],[8,6],[8,5],[9,4],[7,5],[2,7],[2,5],[0,0], // cerca
+  [9,2],[9,4],[8,5],[8,3],[0,0], // de
+  [1,3],[1,6],[1,7],[17,5],[17,3],[3,2],[1,5],[1,4],[0,0], // oito
+  [11,2],[11,4],[17,5],[17,5],[9,4],[13,6],[13,7],[13,6],[3,4],[1,5],[1,4],[3,3],[0,0],[0,0], // minutos
+  [8,4],[8,5],[8,3],[0,0], // e
+  [4,2],[4,4],[17,5],[17,6],[9,5],[3,3],[8,4],[8,5],[0,0], // vinte
+  [3,2],[3,3],[8,4],[8,6],[7,4],[13,4],[13,7],[13,6],[9,5],[9,4],[1,6],[1,5],[3,3],[3,2],[0,0],[0,0],[0,0]
+].map(([shape,energy])=>String.fromCharCode(256+(shape<<3)+energy)).join('')
+const sampleCues={duration:sampleTrack.length*40,track:sampleTrack}
+let demoTimer=null,storyTimer=null,viewDemo
+function conversation(_,v){
+ viewDemo=v
+ return {act(o){
+  if(stage==='choose'){demo(o==='character'?'idle':o==='live'?'direct':'wrist');return}
+  if(stage){
+   if(o==='request'&&stage==='rec')demo(kind==='wrist'?'wristSubmit':'submit')
+   else if(o==='request'&&kind==='wrist'&&stage==='play')demo('wrist')
+   else demo('idle')
+   return
+  }
+  demo(o==='live'?'choose':o==='hold'?'hold':o==='auto'?'auto':'rec')
+ },finish(){demo('idle')},releaseHold(cancel){demo(cancel?'idle':'submit')}}
+}
+function demo(key,sequence=false){
+ if(!sequence){clearTimeout(storyTimer);storyTimer=null}
+ if(key==='story'||key==='submit'||key==='wristSubmit'){
+  const steps=[['send',1000],['wait',1800],['create',1350],['play',sampleCues.duration+280],['chat',0]]
+  if(key==='wristSubmit')steps.splice(0,steps.length,['wristSend',850],['wristWait',1500],['wristPlay',sampleCues.duration+280],['wrist',0])
+  if(key==='story')steps.unshift(['rec',1850])
+  function next(){
+   const [state,ms]=steps.shift()
+   demo(state,true)
+   if(ms)storyTimer=setTimeout(next,ms)
+  }
+  next()
+  return
+ }
+ clearInterval(demoTimer);demoTimer=null
+ spoken=-1;cues=null
+ if(panel&&panel.chat){chat.hide();panel=null;refreshButtons()}else if(panel)closePanel()
+ if(sheet)dismissSheet()
+ const v=viewDemo
+ if(key==='volume'||key==='phoneme')mode=key
+ const state=({chat:'',settings:'',idle:'',create:'wait',wrist:'rec',wristSend:'send',wristWait:'wait',wristPlay:'play',hold:'rec',auto:'rec',phoneme:'play',volume:'play'})[key]??key
+ const head={direct:'Ao vivo · ouvindo',wait:'Pedido · pensando',create:'Pedido · voz',voice:'Ao vivo · falando',send:'Enviando',rec:'Pedido · ouvindo',hold:'Solte para enviar',auto:'Auto · ouvindo',choose:'Onde falar e ouvir?',wrist:'No pulso · ouvindo',wristWait:'Pensando',play:'Falando'}
+ const source=['direct','voice'].includes(state)?'live':key.startsWith('wrist')?'wrist':state?'pedido':''
+ const selected=key==='play'?mode:key
+ document.querySelectorAll('nav button').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.step===selected)))
+ if(!state)hello=-1000
+ v.update(state,source,head[key]||head[state]||'')
+ const route=source==='wrist'?'live':'pedido'
+ if(state==='wait'||key==='chat')v.text(route,route,heard,key==='chat'?answer:'')
+ if(state==='direct')lastTranscript=null
+ if(state==='play'){
+  v.text(route,route,heard,answer)
+  v.cues(sampleCues)
+  spoken=Date.now()
+  if(!sequence)storyTimer=setTimeout(()=>demo('idle'),sampleCues.duration+280)
+ }
+ if(state==='voice'){
+  const startedDemo=Date.now()
+  const speak=()=>{
+   const t=Date.now()-startedDemo
+   if(t>=sampleCues.duration){demo('direct');return}
+   const a=answer.slice(0,Math.min(answer.length,Math.round(2+answer.length*t/sampleCues.duration)))
+   v.text('phone','live',heard,a)
+   v.stream({state:'speaking',level:sampleTrack.charCodeAt(Math.floor(t/40))&7,phone:true,answer:a})
+  }
+  speak();demoTimer=setInterval(speak,90)
+ }
+ if(key==='chat')openChat()
+ if(key==='settings')openPanel()
+ paint()
+}
+page.build()
+viewDemo.text('sample1','pedido','Quanto é dezenove mais vinte e quatro?','Quarenta e três.')
+viewDemo.text('sample2','live','Quanto tempo leva a luz da Lua até aqui?','Pouco mais de um segundo.')
+document.querySelector('nav').onclick=e=>{if(e.target.dataset.step)demo(e.target.dataset.step)}
+demo('idle')
+// Prime a still frame for the initial render.
+stageLift=26;deltaY=0;paint()
+</script></html>

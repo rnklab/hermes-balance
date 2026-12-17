@@ -1,0 +1,12 @@
+{
+  "name": "hermes-balance",
+  "version": "0.11.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "zeus build -t \"Amazfit Balance\""
+  },
+  "dependencies": {
+    "@zeppos/zml": "0.0.43"
+  }
+}

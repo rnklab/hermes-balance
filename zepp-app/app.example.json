@@ -1,0 +1,78 @@
+{
+  "configVersion": "v3",
+  "app": {
+    "appId": 0,
+    "appName": "Elo",
+    "appType": "app",
+    "version": {
+      "code": 12,
+      "name": "0.11.0"
+    },
+    "icon": "icon.png",
+    "vender": "RNK Lab",
+    "description": "Elo com voz Juniper, Pedido, Ao vivo e conversa em texto"
+  },
+  "permissions": [
+    "device:os.local_storage",
+    "device:os.mic"
+  ],
+  "runtime": {
+    "apiVersion": {
+      "compatible": "3.7.0",
+      "target": "3.7.0",
+      "minVersion": "3.7.0"
+    }
+  },
+  "targets": {
+    "balance": {
+      "module": {
+        "page": {
+          "pages": [
+            "page/index"
+          ]
+        },
+        "secondary-widget": {
+          "widgets": [
+            {
+              "path": "secondary-widget/index",
+              "preview": "preview.png",
+              "icon": "icon.png",
+              "name": "Elo",
+              "runtime": {
+                "type": "js"
+              }
+            }
+          ]
+        },
+        "app-side": {
+          "path": "app-side/index"
+        }
+      },
+      "platforms": [
+        {
+          "name": "balance",
+          "deviceSource": 8519936
+        },
+        {
+          "name": "balance",
+          "deviceSource": 8519937
+        },
+        {
+          "name": "balance",
+          "deviceSource": 8519939
+        }
+      ],
+      "designWidth": 480
+    }
+  },
+  "i18n": {
+    "en-US": {
+      "appName": "Elo"
+    },
+    "pt-BR": {
+      "appName": "Elo"
+    }
+  },
+  "defaultLanguage": "en-US",
+  "debug": false
+}

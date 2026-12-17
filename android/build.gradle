@@ -1,0 +1,23 @@
+plugins { id 'com.android.application' version '9.2.1' }
+def privateRoute = new Properties()
+file('route.properties').withInputStream { privateRoute.load(it) }
+android {
+    namespace 'br.com.rnk.elo'
+    compileSdk 37
+    defaultConfig {
+        applicationId 'br.com.rnklab.elo'
+        minSdk 31
+        targetSdk 36
+        versionCode 14
+        versionName '0.11.0'
+        buildConfigField 'String','ORIGIN','"'+privateRoute.getProperty('origin')+'"'
+        buildConfigField 'String','SERVER_KEY','"'+privateRoute.getProperty('serverKey')+'"'
+        buildConfigField 'String','PAIR','"'+privateRoute.getProperty('pair')+'"'
+    }
+    buildFeatures { buildConfig true }
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+dependencies { implementation 'com.squareup.okhttp3:okhttp:3.14.9' }
